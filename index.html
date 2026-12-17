@@ -6,328 +6,370 @@
 
 <head>
 
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>FREEWAY</title>
+<title>FREEWAY - Torino</title>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-  <style>
+<style>
 
-    * { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-    body {
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fc;color:#172b4d}
 
-      margin: 0;
+header{background:linear-gradient(135deg,#0755c9,#1599f5);color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
 
-      font-family: Arial, sans-serif;
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}
 
-      background: #f4f8fc;
+header p{margin:8px 0 0;color:#e5f2ff}
 
-      color: #172b4d;
+main{padding:18px;max-width:750px;margin:auto}
 
-    }
+h2{font-size:20px;margin:12px 0}
 
-    header {
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
 
-      background: #087cf0;
+.categories button{border:2px solid transparent;background:white;border-radius:15px;padding:14px 5px;color:#23405e;font-weight:bold;box-shadow:0 3px 12px #16365c12}
 
-      color: white;
+.categories button span{display:block;font-size:25px;margin-bottom:7px}
 
-      padding: 22px 18px;
+.categories button.active{border-color:#1688ef;background:#e8f4ff;color:#075fc7}
 
-      border-radius: 0 0 22px 22px;
+#status{background:white;border-radius:12px;padding:13px;font-size:14px;margin:14px 0;color:#435b75}
 
-    }
+#map{height:430px;border-radius:18px;overflow:hidden;border:1px solid #dce7f3;z-index:1}
 
-    header h1 { margin: 0; font-size: 30px; }
+.note{font-size:12px;color:#687b90;line-height:1.5;margin:13px 2px}
 
-    header p { margin: 7px 0 0; }
+footer{text-align:center;padding:22px;color:#73859a;font-size:12px}
 
-    main { padding: 18px; }
+button{cursor:pointer}
 
-    .intro { font-size: 18px; font-weight: bold; }
-
-    .filters {
-
-      display: flex;
-
-      gap: 8px;
-
-      overflow-x: auto;
-
-      margin: 16px 0;
-
-    }
-
-    .filters button {
-
-      border: 0;
-
-      border-radius: 20px;
-
-      padding: 11px 15px;
-
-      background: white;
-
-      color: #087cf0;
-
-      white-space: nowrap;
-
-      font-weight: bold;
-
-    }
-
-    .filters button.active {
-
-      background: #087cf0;
-
-      color: white;
-
-    }
-
-    #map {
-
-      height: 390px;
-
-      width: 100%;
-
-      border-radius: 18px;
-
-      border: 1px solid #dce6f1;
-
-    }
-
-    #status { font-size: 13px; color: #52657d; }
-
-    footer {
-
-      text-align: center;
-
-      padding: 18px;
-
-      font-size: 12px;
-
-      color: #68778b;
-
-    }
-
-  </style>
+</style>
 
 </head>
 
 <body>
 
-  <header>
+<header>
 
-    <h1>FREEWAY</h1>
+  <div class="logo">FREEWAY</div>
 
-    <p>Trova ciò che è gratuito, vicino a te.</p>
+  <p>La città. Senza spendere.</p>
 
-  </header>
+  <p>Scopri i servizi e i luoghi gratuiti a Torino.</p>
 
-  <main>
+</header>
 
-    <p class="intro">Esplora i servizi gratuiti</p>
+<main>
 
-    <div class="filters">
+  <h2>Che cosa cerchi?</h2>
 
-      <button class="active" onclick="showFountains()">🚰 Fontanelle</button>
+  <div class="categories">
 
-    </div>
+    <button class="active" data-category="fountains"><span>🚰</span>Fontanelle</button>
 
-    <p id="status">Caricamento della mappa...</p>
+    <button data-category="libraries"><span>📚</span>Biblioteche</button>
 
-    <div id="map"></div>
+    <button data-category="parks"><span>🌳</span>Parchi</button>
 
-  </main>
+    <button data-category="toilets"><span>🚻</span>Bagni gratis*</button>
 
-  <footer>
+    <button data-category="wifi"><span>📶</span>Wi-Fi gratis*</button>
 
-    Dati cartografici © OpenStreetMap contributors.
+    <button data-category="recycling"><span>♻️</span>Raccolta</button>
 
-    I dati possono essere incompleti o non aggiornati.
+  </div>
 
-  </footer>
+  <div id="status">Caricamento delle fontanelle di Torino...</div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <div id="map"></div>
 
-  <script>
+  <p class="note">
 
-    const map = L.map('map').setView([45.0703, 7.6869], 13);
+    * Per bagni e Wi-Fi mostriamo solo i luoghi indicati come gratuiti nei dati disponibili.
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    I punti sulla mappa provengono da OpenStreetMap: possono essere incompleti o non aggiornati.
 
-      attribution: '&copy; OpenStreetMap contributors'
+    Verifica sempre sul posto.
 
-    }).addTo(map);
+  </p>
 
-    let markers = [];
+</main>
 
-    async function showFountains() {
+<footer>FREEWAY · Dati cartografici © OpenStreetMap contributors</footer>
 
-      markers.forEach(marker => map.removeLayer(marker));
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-      markers = [];
+<script>
 
-      const status = document.getElementById('status');
+const map = L.map('map').setView([45.0703,7.6869],13);
 
-      status.textContent = 'Cerco le fontanelle di Torino...';
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
 
-      const query = `
+  maxZoom:19,
 
-        [out:json][timeout:25];
+  attribution:'© OpenStreetMap contributors'
 
-        (
+}).addTo(map);
 
-          node["amenity"="drinking_water"](44.98,7.58,45.13,7.82);
+const bbox = '(44.98,7.58,45.13,7.82)';
 
-          way["amenity"="drinking_water"](44.98,7.58,45.13,7.82);
+const categories = {
 
-        );
+  fountains: {
 
-        out center;
+    label:'fontanelle',
 
-      `;
+    emoji:'🚰',
 
-      try {
+    query:`
 
-        const response = await fetch(
+      nwr["amenity"="drinking_water"]${bbox};
 
-          'https://overpass-api.de/api/interpreter',
+      nwr["drinking_water"="yes"]${bbox};
 
-          {
+    `
 
-            method: 'POST',
+  },
 
-            body: query
+  libraries: {
 
-          }
+    label:'biblioteche',
 
-        );
+    emoji:'📚',
 
-        if (!response.ok) throw new Error('Servizio non disponibile');
+    query:`nwr["amenity"="library"]${bbox};`
 
-        const data = await response.json();
+  },
 
-        data.elements.forEach(place => {
+  parks: {
 
-          const lat = place.lat ?? place.center?.lat;
+    label:'parchi e giardini',
 
-          const lon = place.lon ?? place.center?.lon;
+    emoji:'🌳',
 
-          if (!lat || !lon) return;
+    query:`
 
-          const marker = L.marker([lat, lon]).addTo(map);
+      nwr["leisure"="park"]${bbox};
 
-          marker.bindPopup('<b>🚰 Fontanella pubblica</b><br>Dato OpenStreetMap, da verificare.');
+      nwr["leisure"="garden"]${bbox};
 
-          markers.push(marker);
+    `
 
-        });
+  },
 
-        status.textContent = markers.length
+  toilets: {
 
-          ? markers.length + ' fontanelle trovate nei dati.'
+    label:'bagni segnalati come gratuiti',
 
-          : 'Nessuna fontanella trovata in questa ricerca.';
+    emoji:'🚻',
 
-      } catch (error) {
+    query:`nwr["amenity"="toilets"]["fee"="no"]${bbox};`
 
-        status.textContent = 'Non riesco a caricare i dati ora. Riprova più tardi.';
+  },
 
-      }
+  wifi: {
+
+    label:'punti Wi-Fi segnalati come gratuiti',
+
+    emoji:'📶',
+
+    query:`
+
+      nwr["internet_access"="wlan"]["fee"="no"]${bbox};
+
+      nwr["internet_access"="wlan"]["internet_access:fee"="no"]${bbox};
+
+    `
+
+  },
+
+  recycling: {
+
+    label:'punti di raccolta',
+
+    emoji:'♻️',
+
+    query:`nwr["amenity"="recycling"]${bbox};`
+
+  }
+
+};
+
+let markers = [];
+
+let selected = 'fountains';
+
+function clearMarkers(){
+
+  markers.forEach(marker=>map.removeLayer(marker));
+
+  markers=[];
+
+}
+
+function makeQuery(category){
+
+  return `
+
+    [out:json][timeout:40];
+
+    (
+
+      ${categories[category].query}
+
+    );
+
+    out center tags;
+
+  `;
+
+}
+
+async function loadCategory(category){
+
+  selected=category;
+
+  clearMarkers();
+
+  document.querySelectorAll('.categories button').forEach(button=>{
+
+    button.classList.toggle('active',button.dataset.category===category);
+
+  });
+
+  const status=document.getElementById('status');
+
+  status.textContent='Cerco '+categories[category].label+' a Torino...';
+
+  const endpoints=[
+
+    'https://overpass-api.de/api/interpreter',
+
+    'https://overpass.kumi.systems/api/interpreter'
+
+  ];
+
+  let data=null;
+
+  for(const endpoint of endpoints){
+
+    try{
+
+      const response=await fetch(endpoint,{
+
+        method:'POST',
+
+        headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+
+        body:'data='+encodeURIComponent(makeQuery(category))
+
+      });
+
+      if(!response.ok) throw new Error('Servizio non disponibile');
+
+      data=await response.json();
+
+      break;
+
+    }catch(error){
+
+      data=null;
 
     }
 
-    function showFountains() {
+  }
 
-      loadFountains();
+  if(!data){
 
-    }
+    status.textContent='Il servizio di ricerca non risponde in questo momento. Riprova tra qualche minuto.';
 
-    async function loadFountains() {
+    return;
 
-      await showFountainsData();
+  }
 
-    }
+  const found=new Set();
 
-    async function showFountainsData() {
+  data.elements.forEach(place=>{
 
-      const status = document.getElementById('status');
+    const lat=place.lat ?? place.center?.lat;
 
-      markers.forEach(marker => map.removeLayer(marker));
+    const lon=place.lon ?? place.center?.lon;
 
-      markers = [];
+    if(lat==null || lon==null) return;
 
-      status.textContent = 'Cerco le fontanelle di Torino...';
+    const key=lat+','+lon;
 
-      const query = `
+    if(found.has(key)) return;
 
-        [out:json][timeout:25];
+    found.add(key);
 
-        (
+    const tags=place.tags || {};
 
-          node["amenity"="drinking_water"](44.98,7.58,45.13,7.82);
+    const name=tags.name || categories[category].label;
 
-          way["amenity"="drinking_water"](44.98,7.58,45.13,7.82);
+    const marker=L.marker([lat,lon]).addTo(map);
 
-        );
+    marker.bindPopup(
 
-        out center;
+      '<strong>'+categories[category].emoji+' '+escapeHTML(name)+'</strong>'+
 
-      `;
+      '<br><small>Dato OpenStreetMap. Verifica le condizioni sul posto.</small>'
 
-      try {
+    );
 
-        const response = await fetch('https://overpass-api.de/api/interpreter', {
+    markers.push(marker);
 
-          method: 'POST',
+  });
 
-          body: query
+  if(markers.length===0){
 
-        });
+    status.textContent='Non risultano '+categories[category].label+' in questa ricerca. Non significa necessariamente che non esistano!';
 
-        if (!response.ok) throw new Error();
+  }else{
 
-        const data = await response.json();
+    status.textContent=markers.length+' risultati trovati: '+categories[category].label+'. Tocca un indicatore sulla mappa per i dettagli.';
 
-        data.elements.forEach(place => {
+    const group=L.featureGroup(markers);
 
-          const lat = place.lat ?? place.center?.lat;
+    map.fitBounds(group.getBounds().pad(0.15),{maxZoom:15});
 
-          const lon = place.lon ?? place.center?.lon;
+  }
 
-          if (lat == null || lon == null) return;
+}
 
-          const marker = L.marker([lat, lon]).addTo(map);
+function escapeHTML(value){
 
-          marker.bindPopup('🚰 Fontanella pubblica<br>Dato da verificare.');
+  return String(value).replace(/[&<>"']/g,char=>({
 
-          markers.push(marker);
+    '&':'&amp;','<':'&lt;','>':'&gt;',
 
-        });
+    '"':'&quot;',"'":'&#39;'
 
-        status.textContent = markers.length
+  })[char]);
 
-          ? markers.length + ' fontanelle trovate nei dati.'
+}
 
-          : 'Nessuna fontanella trovata.';
+document.querySelectorAll('.categories button').forEach(button=>{
 
-      } catch {
+  button.addEventListener('click',()=>{
 
-        status.textContent = 'Servizio momentaneamente non disponibile. Riprova.';
+    loadCategory(button.dataset.category);
 
-      }
+  });
 
-    }
+});
 
-    showFountainsData();
+loadCategory('fountains');
 
-  </script>
+</script>
 
 </body>
 
 </html>
+
+          
